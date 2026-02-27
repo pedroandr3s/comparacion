@@ -1,0 +1,64 @@
+<div class="upload-panel">
+  <h2>Subir Rex de Licitacion</h2>
+  <p class="subtitle">Suba el PDF del Rex de la licitacion. El sistema extraera el texto y lo comparara contra el banco de proyectos para encontrar los mas compatibles.</p>
+
+  <!-- ZONA DE CARGA UNICA -->
+  <label class="drop-zone" [class.extracting]="extrayendo">
+    @if (extrayendo) {
+      <div class="spinner-sm"></div>
+      <span>Extrayendo texto de <strong>{{ extrayendoNombre }}</strong>...</span>
+    } @else {
+      <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+        <line x1="12" y1="18" x2="12" y2="12"></line>
+        <line x1="9" y1="15" x2="12" y2="12"></line>
+        <line x1="15" y1="15" x2="12" y2="12"></line>
+      </svg>
+      <span class="drop-main">Haz clic para seleccionar archivos PDF</span>
+      <span class="drop-sub">Puedes seleccionar varios a la vez</span>
+    }
+    <input
+      type="file"
+      accept=".pdf"
+      multiple
+      (change)="onFilesSelected($event)"
+      [disabled]="extrayendo"
+      hidden>
+  </label>
+
+  @if (error) {
+    <p class="error-msg">{{ error }}</p>
+  }
+
+  <!-- LISTA DE ARCHIVOS CARGADOS -->
+  @if (archivos.length > 0) {
+    <div class="archivos-lista">
+      <div class="lista-header">
+        <h3>{{ archivos.length }} archivo{{ archivos.length !== 1 ? 's' : '' }} cargado{{ archivos.length !== 1 ? 's' : '' }}</h3>
+        <button class="btn-limpiar" (click)="limpiarTodo()">Quitar todos</button>
+      </div>
+
+      @for (arch of archivos; track arch.nombreArchivo; let i = $index) {
+        <div class="archivo-row">
+          <div class="archivo-info">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+            </svg>
+            <div class="archivo-detalle">
+              <span class="archivo-nombre">{{ arch.nombreArchivo }}</span>
+              <span class="archivo-chars">{{ arch.textoExtraido.length | number }} caracteres extraidos</span>
+            </div>
+          </div>
+          <button class="btn-quitar" (click)="eliminar(i)">&#10005;</button>
+        </div>
+      }
+    </div>
+
+    <!-- BOTON ANALIZAR -->
+    <button class="btn-submit" (click)="enviar()">
+      Buscar Proyectos Compatibles
+    </button>
+  }
+</div>

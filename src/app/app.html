@@ -1,0 +1,25 @@
+<div class="app-container">
+  <header class="app-header">
+    <div class="header-content">
+      <h1>Buscador de Proyectos Compatibles</h1>
+      <p>Suba el Rex de la licitacion y encuentre los proyectos mas relevantes del banco de experiencia</p>
+    </div>
+  </header>
+
+  <main class="app-main">
+    @if (!mostrarResultados) {
+      <app-upload-panel (analizar)="onBuscar($event)"></app-upload-panel>
+    } @else {
+      <button class="btn-back" (click)="volverFormulario()">← Volver al formulario</button>
+      <app-results-panel
+        [resultados]="resultados"
+        [cargando]="cargando"
+        [error]="error">
+      </app-results-panel>
+    }
+  </main>
+
+  <footer class="app-footer">
+    <p>Conectado a n8n | Analisis mediante OpenAI GPT | Banco de proyectos via Google Sheets</p>
+  </footer>
+</div>

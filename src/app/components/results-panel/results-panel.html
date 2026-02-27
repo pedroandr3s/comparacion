@@ -1,0 +1,193 @@
+<div class="results-panel">
+  @if (cargando) {
+    <div class="loading">
+      <div class="spinner"></div>
+      <p>Buscando proyectos compatibles con OpenAI via n8n...</p>
+      <p class="loading-sub">Comparando el Rex contra el banco de proyectos. Esto puede tomar hasta 60 segundos.</p>
+    </div>
+  }
+
+  @if (error) {
+    <div class="error-card">
+      <h3>Error en la busqueda</h3>
+      <p>{{ error }}</p>
+      <p class="error-hint">Verifique que el flujo n8n este activo y que la URL del webhook sea correcta.</p>
+    </div>
+  }
+
+  @if (resultados) {
+    <!-- ===== BANNER PRINCIPAL ===== -->
+    <div class="promedio-banner">
+      <div class="promedio-left">
+        <h2>Resultado del Analisis</h2>
+        <p>{{ resultados.totalProyectosAnalizados }} proyectos analizados del banco de experiencia</p>
+      </div>
+      <div class="stats-row">
+        <div class="stat-chip apto">
+          <span class="stat-num">{{ aptos.length }}</span>
+          <span class="stat-label">Aptos</span>
+        </div>
+        <div class="stat-chip parcial">
+          <span class="stat-num">{{ parciales.length }}</span>
+          <span class="stat-label">Parciales</span>
+        </div>
+        <div class="stat-chip no-apto">
+          <span class="stat-num">{{ noAptos.length }}</span>
+          <span class="stat-label">No Aptos</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== RESUMEN GENERAL ===== -->
+    <div class="resumen-box">
+      <h3>Resumen del Analisis</h3>
+      <p>{{ resultados.resumenGeneral }}</p>
+    </div>
+
+    <!-- ===== SECCION APTOS ===== -->
+    @if (aptos.length > 0) {
+      <div class="seccion-categoria">
+        <div class="seccion-header apto-header">
+          <h3>Proyectos Aptos ({{ aptos.length }})</h3>
+          <p>Proyectos que cumplen los requisitos de la licitacion</p>
+        </div>
+        @for (proy of aptos; track proy.nombreProyecto; let idx = $index) {
+          <ng-container *ngTemplateOutlet="proyectoCard; context: { $implicit: proy, key: 'apto-' + idx }"></ng-container>
+        }
+      </div>
+    }
+
+    <!-- ===== SECCION PARCIALMENTE APTOS ===== -->
+    @if (parciales.length > 0) {
+      <div class="seccion-categoria">
+        <div class="seccion-header parcial-header">
+          <h3>Proyectos Parcialmente Aptos ({{ parciales.length }})</h3>
+          <p>Proyectos con elementos relevantes pero que no calzan completamente</p>
+        </div>
+        @for (proy of parciales; track proy.nombreProyecto; let idx = $index) {
+          <ng-container *ngTemplateOutlet="proyectoCard; context: { $implicit: proy, key: 'parcial-' + idx }"></ng-container>
+        }
+      </div>
+    }
+
+    <!-- ===== SECCION NO APTOS ===== -->
+    @if (noAptos.length > 0) {
+      <div class="seccion-categoria">
+        <div class="seccion-header no-apto-header">
+          <h3>Proyectos No Aptos ({{ noAptos.length }})</h3>
+          <p>Proyectos que no son relevantes para esta licitacion</p>
+        </div>
+        @for (proy of noAptos; track proy.nombreProyecto; let idx = $index) {
+          <ng-container *ngTemplateOutlet="proyectoCard; context: { $implicit: proy, key: 'no-apto-' + idx }"></ng-container>
+        }
+      </div>
+    }
+
+    <!-- ===== RECOMENDACIONES ===== -->
+    @if (resultados.recomendaciones && resultados.recomendaciones.length > 0) {
+      <div class="recomendaciones-globales">
+        <h3>Recomendaciones para la Postulacion</h3>
+        <ul>
+          @for (rec of resultados.recomendaciones; track rec) {
+            <li>{{ rec }}</li>
+          }
+        </ul>
+      </div>
+    }
+  }
+</div>
+
+<!-- ===== TEMPLATE REUTILIZABLE PARA TARJETA DE PROYECTO ===== -->
+<ng-template #proyectoCard let-proy let-key="key">
+  <div class="archivo-card">
+    <!-- CABECERA -->
+    <div class="card-header" (click)="toggleExpand(key)">
+      <div class="card-title-area">
+        <span class="badge" [ngClass]="getEstadoClass(proy.estado)">{{ getEstadoTexto(proy.estado) }}</span>
+        <h3>{{ proy.nombreProyecto }}</h3>
+      </div>
+      <div class="card-score-area">
+        <span class="score" [style.color]="getRelevanciaColor(proy.relevancia)">{{ proy.relevancia }}<small>%</small></span>
+        <span class="expand-icon">{{ isExpanded(key) ? '&#9650;' : '&#9660;' }}</span>
+      </div>
+    </div>
+
+    <!-- BARRA DE RELEVANCIA -->
+    <div class="progress-bar">
+      <div class="progress-fill" [ngClass]="getEstadoClass(proy.estado)" [style.width.%]="proy.relevancia"></div>
+    </div>
+
+    <!-- METADATA SIEMPRE VISIBLE -->
+    <div class="proyecto-meta">
+      <div class="meta-grid">
+        <div class="meta-item">
+          <span class="meta-label">Mandante</span>
+          <span class="meta-value">{{ proy.mandante }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Tematica</span>
+          <span class="meta-value">{{ proy.tematica }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Tipo de servicio</span>
+          <span class="meta-value">{{ proy.tipoServicio }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Metodologia</span>
+          <span class="meta-value">{{ proy.tipoMetodologia }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Periodo</span>
+          <span class="meta-value">{{ proy.fechaInicio }} - {{ proy.fechaTermino }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Monto</span>
+          <span class="meta-value">{{ formatMonto(proy.monto) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- DETALLE EXPANDIBLE -->
+    @if (isExpanded(key)) {
+      <div class="detalle-expandido">
+
+        <!-- EQUIPO CLAVE -->
+        @if (proy.equipoClave) {
+          <div class="equipo-section">
+            <h4>Equipo Clave</h4>
+            <p>{{ proy.equipoClave }}</p>
+          </div>
+        }
+
+        <!-- DESCRIPCION -->
+        @if (proy.descripcionBreve) {
+          <div class="descripcion-section">
+            <h4>Descripcion del Proyecto</h4>
+            <p>{{ proy.descripcionBreve }}</p>
+          </div>
+        }
+
+        <!-- RESUMEN METODOLOGICO -->
+        @if (proy.metodologiaResumen) {
+          <div class="metodologia-section">
+            <h4>Resumen Metodologico</h4>
+            <p>{{ proy.metodologiaResumen }}</p>
+          </div>
+        }
+
+        <!-- RAZONES DE MATCH -->
+        @if (proy.razonesMatch && proy.razonesMatch.length > 0) {
+          <div class="match-section" [ngClass]="proy.estado === 'apto' ? 'match-ok' : proy.estado === 'parcialmente_apto' ? 'match-parcial' : 'match-fail'">
+            <h4>{{ proy.estado === 'no_apto' ? 'Razones de No Aptitud' : 'Razones de Compatibilidad' }}</h4>
+            @for (razon of proy.razonesMatch; track razon) {
+              <div class="match-item">
+                <span class="match-icon" [ngClass]="proy.estado === 'no_apto' ? 'fail' : 'ok'">{{ proy.estado === 'no_apto' ? '&#10007;' : '&#10003;' }}</span>
+                <p>{{ razon }}</p>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+</ng-template>
